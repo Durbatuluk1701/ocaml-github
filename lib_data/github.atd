@@ -344,6 +344,17 @@ type repo_branch = {
 
 type repo_branches = repo_branch list
 
+type repo_branch_protection = {
+  enabled: bool;
+} <ocaml field_prefix="repo_branch_protection_">
+
+type protection = {
+  protection: repo_branch_protection;
+  name: string;
+  commit: repo_commit;
+  links <json name="_links">: t;
+} <ocaml field_prefix="protection_">
+
 type obj_type = [
   | Blob <json name="blob">
   | Tree <json name="tree">
@@ -416,6 +427,16 @@ type new_repo = {
   ?gitignore_template : string option;
   ?license_template : string option;
 } <ocaml field_prefix="new_repo_">
+
+type update_repo = {
+  ?name : string option;
+  ?description : string option;
+  ?homepage : string option;
+  ?private : bool option;
+  ?has_issues : bool option;
+  ?has_wiki : bool option;
+  ?has_downloads : bool option;
+} <ocaml field_prefix="update_repo_">
 
 type repository_permissions = {
   admin: bool;
@@ -1316,6 +1337,8 @@ type update_gist = {
 } <ocaml field_prefix="update_gist_">
 
 type emojis = (string * string) list <json repr="object">
+
+type languages = (string * int) list <json repr="object">
 
 type timeline_action = [
   | Assigned <json name="assigned">

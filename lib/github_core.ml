@@ -267,6 +267,15 @@ module Make(Env : Github_s.Env)(Time : Github_s.Time)(CL : Cohttp_lwt.S.Client)
     let repo_branches ~user ~repo =
       Uri.of_string (Printf.sprintf "%s/repos/%s/%s/branches" api user repo)
 
+    let repo_branch ~user ~repo ~branch =
+      Uri.of_string (Printf.sprintf "%s/repos/%s/%s/branches/%s" api user repo branch)
+
+    let repos_public =
+      Uri.of_string (Printf.sprintf "%s/repositories" api)
+
+    let repo_teams ~user ~repo =
+      Uri.of_string (Printf.sprintf "%s/repos/%s/%s/teams" api user repo)
+
     let repo_refs ~ty ~user ~repo =
       let suffix =
         match ty with
@@ -321,6 +330,9 @@ module Make(Env : Github_s.Env)(Time : Github_s.Time)(CL : Cohttp_lwt.S.Client)
 
     let repo_collaborator ~user ~repo ~name =
       Uri.of_string (Printf.sprintf "%s/repos/%s/%s/collaborators/%s" api user repo name)
+
+    let repo_languages ~user ~repo =
+      Uri.of_string (Printf.sprintf "%s/repos/%s/%s/languages" api user repo)
 
     let repo_collaborators ~user ~repo =
       Uri.of_string (Printf.sprintf "%s/repos/%s/%s/collaborators" api user repo)
@@ -2018,6 +2030,10 @@ module Make(Env : Github_s.Env)(Time : Github_s.Time)(CL : Cohttp_lwt.S.Client)
       let uri = URI.repo_branches ~user ~repo in
       API.get_stream ?token ~uri (fun b -> return (repo_branches_of_string b))
 
+    let get_branch ?token ~user ~repo ~branch () =
+      let uri = URI.repo_branch ~user ~repo ~branch in
+      API.get ?token ~uri (fun b -> return (repo_branch_of_string b))
+
     let get_commits ?token ~user ~repo () =
       let uri = URI.repo_commits ~user ~repo in
       let fail_handlers = [
@@ -2067,9 +2083,31 @@ module Make(Env : Github_s.Env)(Time : Github_s.Time)(CL : Cohttp_lwt.S.Client)
       API.get_stream ?token ~uri
         (fun b -> return (contributors_of_string b))
 
+    let list_languages ?token ~user ~repo () =
+      let uri = URI.repo_languages ~user ~repo in
+      API.get ?token ~uri (fun b -> return (languages_of_string b))
+
     let delete ?token ~user ~repo () =
       let uri = URI.repo ~user ~repo in
       API.delete ?token ~uri ~expected_code:`No_content (fun _b -> return ())
+
+    let list_your_repos ?token () =
+      let uri = URI.repos in
+      API.get_stream ?token ~uri (fun b -> return (repositories_of_string b))
+
+    let list_public_repos ?token () =
+      let uri = URI.repos_public in
+      API.get_stream ?token ~uri (fun b -> return (repositories_of_string b))
+
+    let edit_repo ?token ~user ~repo ~edit () =
+      let body = string_of_update_repo edit in
+      let uri = URI.repo ~user ~repo in
+      API.patch ~body ?token ~uri ~expected_code:`OK
+        (fun b -> return (repository_of_string b))
+
+    let list_teams ?token ~user ~repo () =
+      let uri = URI.repo_teams ~user ~repo in
+      API.get_stream ?token ~uri (fun b -> return (teams_of_string b))
   end
 
   module Stats = struct

@@ -825,6 +825,29 @@ module type Github = sig
       unit -> Github_t.repository Response.t Monad.t
     (** [info ~user ~repo ()] is a description of repository [user]/[repo]. *)
 
+    val list_your_repos :
+      ?token:Token.t ->
+      unit -> Github_t.repository Stream.t
+    (** [list_your_repos ()] is a stream of the authenticated user's repositories. *)
+
+    val list_public_repos :
+      ?token:Token.t ->
+      unit -> Github_t.repository Stream.t
+    (** [list_public_repos ()] is a stream of all public repositories. *)
+
+    val edit_repo :
+      ?token:Token.t ->
+      user:string -> repo:string ->
+      edit:Github_t.update_repo ->
+      unit -> Github_t.repository Response.t Monad.t
+    (** [edit_repo ~user ~repo ~edit ()] is the updated repository [user]/[repo]. *)
+
+    val list_teams :
+      ?token:Token.t ->
+      user:string -> repo:string ->
+      unit -> Github_t.team Stream.t
+    (** [list_teams ~user ~repo ()] is a stream of teams for repository [user]/[repo]. *)
+
     val fork :
       ?token:Token.t ->
       ?organization:string ->
@@ -868,6 +891,20 @@ module type Github = sig
       user:string -> repo:string ->
       unit -> Github_t.repo_branch Stream.t
     (** [branches ~user ~repo ()] is a stream of all branches in repo
+        [user]/[repo]. *)
+
+    val get_branch :
+      ?token:Token.t ->
+      user:string -> repo:string -> branch:string ->
+      unit -> Github_t.repo_branch Response.t Monad.t
+    (** [get_branch ~user ~repo ~branch ()] is the branch [branch] in repo
+        [user]/[repo]. *)
+
+    val list_languages :
+      ?token:Token.t ->
+      user:string -> repo:string ->
+      unit -> Github_t.languages Response.t Monad.t
+    (** [list_languages ~user ~repo ()] is a list of all languages in repo
         [user]/[repo]. *)
 
     val refs :

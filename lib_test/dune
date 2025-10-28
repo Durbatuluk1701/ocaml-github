@@ -41,3 +41,11 @@
    rwo.exe
    tags.exe
    user_type.exe))
+
+(test
+ (name test_repo)
+ (libraries github_unix oUnit))
+
+(test
+ (name test_repo_extended)
+ (libraries github_unix oUnit))
